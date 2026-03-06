@@ -1,8 +1,18 @@
 import EventCard from "@/components/EventCard"
 import ExploreBtn from "@/components/ExploreBtn"
-import { events } from "@/lib/constants"
+import { IEvent } from "@/database";
+// import { events } from "@/lib/constants" // not needed since we are fetching events from the API (mongoDB)
 
-const page = () => {
+const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL;
+
+const page = async () => {
+
+  const responseAllEvent = await fetch(`${BASE_URL}/api/events`, {
+    method: "GET",
+  });
+
+  const { events } = await responseAllEvent.json();
+
   return (
     <section>
       <h1 className="text-center">The Hub for Every Dev <br /> Event You Can't Miss</h1>
@@ -14,7 +24,7 @@ const page = () => {
         <h3>Featured Events</h3>
 
         <ul className="events">
-          {events.map((event) => (
+          {events && events.length > 0 && events.map((event: IEvent) => (
             <li key={event.title} className="list-none">
               <EventCard {...event} />
             </li>
