@@ -33,6 +33,9 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const tags = JSON.parse(formData.get("tags") as string);
+    const agenda = JSON.parse(formData.get("agenda") as string);
+
     // Buffer the file
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
@@ -56,7 +59,11 @@ export async function POST(req: NextRequest) {
     event.image = (uploadResult as { secure_url: string }).secure_url;
 
     // saving event in mongoDB
-    const createdEvent = await Event.create(event);
+    const createdEvent = await Event.create({
+      ...event,
+      tags: tags, // storing JSON format (before it was in string)
+      agenda: agenda,
+    });
 
     return NextResponse.json(
       { message: "Event created successfully", event: createdEvent },
@@ -83,7 +90,10 @@ export async function GET(req: NextRequest) {
 
     // console.log("Fetched events:", events);
 
-    return NextResponse.json({ message: "Events fetched successfully", events }, { status: 200 });
+    return NextResponse.json(
+      { message: "Events fetched successfully", events },
+      { status: 200 },
+    );
   } catch (e) {
     console.error(e);
     return NextResponse.json(
